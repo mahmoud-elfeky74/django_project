@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors - Ultimate Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #fff;
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .score {
+            text-align: center;
+            flex: 1;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .user-score .score-value {
+            color: #4fc3f7;
+        }
+
+        .computer-score .score-value {
+            color: #ff5252;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+
+        .choice {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            height: 120px;
+            width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+            transform: rotate(45deg);
+            z-index: 1;
+        }
+
+        .choice:hover {
+            transform: translateY(-10px) scale(1.1);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .choice:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .choice.rock {
+            background: linear-gradient(135deg, #1a2a6c, #2b5876);
+        }
+
+        .choice.paper {
+            background: linear-gradient(135deg, #b21f1f, #ff7e5f);
+        }
+
+        .choice.scissors {
+            background: linear-gradient(135deg, #fdbb2d, #edde5d);
+        }
+
+        .result-container {
+            margin: 20px 0;
+            min-height: 100px;
+        }
+
+        .result {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-choice, .computer-choice {
+            font-size: 5rem;
+            margin: 0 20px;
+        }
+
+        .vs {
+            font-size: 2rem;
+            margin: 0 10px;
+            color: #ff5252;
+            font-weight: 700;
+        }
+
+        .choices-made {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(to right, #4fc3f7, #2b5876);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin: 0 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.reset {
+            background: linear-gradient(to right, #ff5252, #b21f1f);
+        }
+
+        .history {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .win {
+            color: #4fc3f7;
+        }
+
+        .lose {
+            color: #ff5252;
+        }
+
+        .draw {
+            color: #fdbb2d;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #fdbb2d;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .choice {
+                height: 90px;
+                width: 90px;
+                font-size: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .user-choice, .computer-choice {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ROCK PAPER SCISSORS</h1>
+        <p class="subtitle">The ultimate showdown of chance and strategy</p>
+        
+        <div class="score-board">
+            <div class="score user-score">
+                <div class="score-label">YOU</div>
+                <div class="score-value" id="user-score">0</div>
+            </div>
+            <div class="score">
+                <div class="score-label">ROUND</div>
+                <div class="score-value" id="round">0</div>
+            </div>
+            <div class="score computer-score">
+                <div class="score-label">COMPUTER</div>
+                <div class="score-value" id="computer-score">0</div>
+            </div>
+        </div>
+        
+        <div class="choices">
+            <div class="choice rock" data-choice="rock">
+                <i class="fas fa-hand-rock"></i>
+            </div>
+            <div class="choice paper" data-choice="paper">
+                <i class="fas fa-hand-paper"></i>
+            </div>
+            <div class="choice scissors" data-choice="scissors">
+                <i class="fas fa-hand-scissors"></i>
+            </div>
+        </div>
+        
+        <div class="result-container">
+            <div class="result" id="result">Choose your weapon!</div>
+            <div class="choices-made">
+                <div class="user-choice" id="user-choice">⏱</div>
+                <div class="vs">VS</div>
+                <div class="computer-choice" id="computer-choice">⏱</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="play">Play Round</button>
+            <button class="reset" id="reset">Reset Game</button>
+        </div>
+        
+        <div class="history">
+            <div class="history-title">MATCH HISTORY</div>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game state variables
+            let userScore = 0;
+            let computerScore = 0;
+            let round = 0;
+            let userChoice = '';
+            let computerChoice = '';
+            let gameHistory = [];
+            
+            // DOM elements
+            const userScoreEl = document.getElementById('user-score');
+            const computerScoreEl = document.getElementById('computer-score');
+            const roundEl = document.getElementById('round');
+            const resultEl = document.getElementById('result');
+            const userChoiceEl = document.getElementById('user-choice');
+            const computerChoiceEl = document.getElementById('computer-choice');
+            const historyListEl = document.getElementById('history-list');
+            const playBtn = document.getElementById('play');
+            const resetBtn = document.getElementById('reset');
+            const choiceEls = document.querySelectorAll('.choice');
+            
+            // Choice emojis
+            const choiceEmojis = {
+                rock: '✊',
+                paper: '✋',
+                scissors: '✌️'
+            };
+            
+            // Event listeners
+            choiceEls.forEach(choice => {
+                choice.addEventListener('click', () => {
+                    // Remove active class from all choices
+                    choiceEls.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to selected choice
+                    choice.classList.add('active');
+                    
+                    // Set user choice
+                    userChoice = choice.getAttribute('data-choice');
+                    userChoiceEl.textContent = choiceEmojis[userChoice];
+                });
+            });
+            
+            playBtn.addEventListener('click', playRound);
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Play a round
+            function playRound() {
+                if (!userChoice) {
+                    resultEl.textContent = "Please select a weapon first!";
+                    return;
+                }
+                
+                // Generate computer choice
+                const choices = ['rock', 'paper', 'scissors'];
+                computerChoice = choices[Math.floor(Math.random() * 3)];
+                computerChoiceEl.textContent = choiceEmojis[computerChoice];
+                
+                // Determine winner
+                let result = '';
+                
+                if (userChoice === computerChoice) {
+                    result = "It's a draw!";
+                    resultEl.className = 'result draw';
+                } else if (
+                    (userChoice === 'rock' && computerChoice === 'scissors') ||
+                    (userChoice === 'paper' && computerChoice === 'rock') ||
+                    (userChoice === 'scissors' && computerChoice === 'paper')
+                ) {
+                    result = "You win!";
+                    userScore++;
+                    userScoreEl.textContent = userScore;
+                    resultEl.className = 'result win';
+                    createConfetti();
+                } else {
+                    result = "Computer wins!";
+                    computerScore++;
+                    computerScoreEl.textContent = computerScore;
+                    resultEl.className = 'result lose';
+                }
+                
+                resultEl.textContent = result;
+                
+                // Update round
+                round++;
+                roundEl.textContent = round;
+                
+                // Add to history
+                addToHistory(result);
+                
+                // Reset user choice for next round
+                userChoice = '';
+                choiceEls.forEach(c => c.classList.remove('active'));
+            }
+            
+            // Add result to history
+            function addToHistory(result) {
+                const historyItem = {
+                    round: round,
+                    user: userChoice,
+                    computer: computerChoice,
+                    result: result
+                };
+                
+                gameHistory.unshift(historyItem);
+                
+                // Update history list
+                updateHistoryList();
+            }
+            
+            // Update history list
+            function updateHistoryList() {
+                historyListEl.innerHTML = '';
+                
+                gameHistory.slice(0, 5).forEach(item => {
+                    const historyItemEl = document.createElement('div');
+                    historyItemEl.className = 'history-item';
+                    
+                    let resultClass = '';
+                    if (item.result.includes('win')) resultClass = 'win';
+                    else if (item.result.includes('draw')) resultClass = 'draw';
+                    else resultClass = 'lose';
+                    
+                    historyItemEl.innerHTML = `
+                        <span>Round ${item.round}</span>
+                        <span>${choiceEmojis[item.user]} vs ${choiceEmojis[item.computer]}</span>
+                        <span class="${resultClass}">${item.result}</span>
+                    `;
+                    
+                    historyListEl.appendChild(historyItemEl);
+                });
+            }
+            
+            // Reset game
+            function resetGame() {
+                userScore = 0;
+                computerScore = 0;
+                round = 0;
+                userChoice = '';
+                computerChoice = '';
+                gameHistory = [];
+                
+                userScoreEl.textContent = '0';
+                computerScoreEl.textContent = '0';
+                roundEl.textContent = '0';
+                resultEl.textContent = 'Choose your weapon!';
+                resultEl.className = 'result';
+                userChoiceEl.textContent = '⏱';
+                computerChoiceEl.textContent = '⏱';
+                historyListEl.innerHTML = '';
+                
+                choiceEls.forEach(c => c.classList.remove('active'));
+            }
+            
+            // Create confetti effect
+            function createConfetti() {
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = -20 + 'px';
+                    confetti.style.backgroundColor = ['#fdbb2d', '#4fc3f7', '#ff5252', '#2b5876'][Math.floor(Math.random() * 4)];
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(confetti);
+                    
+                    // Animate confetti
+                    const animation = confetti.animate([
+                        { top: '-20px', transform: `rotate(0deg)` },
+                        { top: Math.random() * 100 + 'vh', transform: `rotate(${Math.random() * 720}deg)` }
+                    ], {
+                        duration: 1000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                    });
+                    
+                    // Remove confetti after animation
+                    animation.onfinish = () => {
+                        confetti.remove();
+                    };
+                }
+            }
+        });
+    </script>
+</body>
+</html>

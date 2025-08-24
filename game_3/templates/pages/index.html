@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Matching Choice Game</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 150px);
+      grid-gap: 15px;
+      justify-content: center;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.3s, background-color 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+
+    .card.flipped {
+      background-color: #007BFF;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .card.matched {
+      background-color: #28a745;
+      color: white;
+      cursor: default;
+    }
+
+    .status {
+      margin-top: 30px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🧠 Match the Question with the Answer!</h1>
+<div class="game-board" id="gameBoard"></div>
+<div class="status" id="statusMessage">Click any two cards to start.</div>
+
+<script>
+  const pairs = [
+    { question: "Capital of France?", answer: "Paris" },
+    { question: "5 + 3", answer: "8" },
+    { question: "Color of the sky?", answer: "Blue" },
+    { question: "Opposite of hot?", answer: "Cold" },
+  ];
+
+  let cards = [];
+  let flippedCards = [];
+  let matchedPairs = 0;
+
+  const gameBoard = document.getElementById("gameBoard");
+  const statusMessage = document.getElementById("statusMessage");
+
+  // Create and shuffle cards
+  function initGame() {
+    cards = [];
+    flippedCards = [];
+    matchedPairs = 0;
+    gameBoard.innerHTML = "";
+    statusMessage.textContent = "Click any two cards to start.";
+
+    // Split into question and answer cards
+    pairs.forEach((pair, i) => {
+      cards.push({ id: i, text: pair.question, type: "question" });
+      cards.push({ id: i, text: pair.answer, type: "answer" });
+    });
+
+    // Shuffle cards
+    cards.sort(() => Math.random() - 0.5);
+
+    // Render cards
+    cards.forEach((cardData, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.id = cardData.id;
+      card.dataset.type = cardData.type;
+      card.dataset.index = index;
+      card.innerHTML = "?";
+      card.addEventListener("click", () => flipCard(card, cardData.text));
+      gameBoard.appendChild(card);
+    });
+  }
+
+  function flipCard(card, text) {
+    if (card.classList.contains("flipped") || card.classList.contains("matched") || flippedCards.length === 2) {
+      return;
+    }
+
+    card.classList.add("flipped");
+    card.innerHTML = text;
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+      checkMatch();
+    }
+  }
+
+  function checkMatch() {
+    const [card1, card2] = flippedCards;
+    const id1 = card1.dataset.id;
+    const id2 = card2.dataset.id;
+    const type1 = card1.dataset.type;
+    const type2 = card2.dataset.type;
+
+    if (id1 === id2 && type1 !== type2) {
+      // It's a match
+      card1.classList.add("matched");
+      card2.classList.add("matched");
+      matchedPairs++;
+      statusMessage.textContent = "🎉 Match found! Keep going!";
+      if (matchedPairs === pairs.length) {
+        statusMessage.textContent = "🏆 You matched all pairs!";
+      }
+      flippedCards = [];
+    } else {
+      // Not a match
+      statusMessage.textContent = "❌ Not a match. Try again.";
+      setTimeout(() => {
+        card1.classList.remove("flipped");
+        card2.classList.remove("flipped");
+        card1.innerHTML = "?";
+        card2.innerHTML = "?";
+        flippedCards = [];
+      }, 1000);
+    }
+  }
+
+  initGame();
+</script>
+
+</body>
+</html>
